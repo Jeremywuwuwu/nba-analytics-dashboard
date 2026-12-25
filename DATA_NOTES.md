@@ -10,17 +10,20 @@ The dashboard currently uses these ESPN feeds:
 | --- | --- | --- |
 | Live Scores | `site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard` | Current scoreboard, game status, scores, venue, and broadcasts |
 | Standings | ESPN NBA standings feed | East/West records, win percentage, points for/against, streak, and recent form |
+| Player Detail and the dashboard's SGA charts | `site.web.api.espn.com/apis/common/v3/sports/basketball/nba/athletes/{espnId}/gamelog?season=2025` | 2024–25 averages, monthly trend, scoring mix, and last 10 regular-season games |
 | Team Detail roster | `.../teams/{espnTeamId}/roster` | Active roster, position, jersey, height, weight, status, and headshot |
 | Team Detail shooting | `.../teams/{espnTeamId}/statistics` | Team shooting percentages and per-game offensive/possession stats |
 | Team Detail schedule | `.../teams/{espnTeamId}/schedule` | The next five scheduled or recently current team events |
 
-Player leaderboards, player comparison data, historical player logs, monthly trends, and several dashboard visuals use the curated 2024–25 season dataset in `client/src/lib/nbaData.ts`. This is intentional: ESPN's public site feed is reliable for team/game context but is not used here as a complete player-statistics warehouse.
+Player leaderboards, player comparison, and the Trends page use the 2024–25 dataset in `client/src/lib/nbaData.ts`. Its player averages, TS%, and monthly trends are a snapshot of ESPN's final regular-season numbers. PER, win shares, BPM, and +/- are hand-entered and have not been checked against a source, and neither have the team comparison and league-average figures.
 
-If an ESPN request fails or returns no usable data, the frontend displays the curated fallback dataset. The Team Detail page shows a `Live from ESPN` or `Curated fallback` indicator so the provenance is visible.
+ESPN's game log lists All-Star games and the NBA Cup final under the regular season. They do not count toward official statistics, so `parsePlayerSeason` leaves them out.
+
+If an ESPN request fails or returns no usable data, the frontend displays the curated fallback dataset. On the Player Detail page, averages and the monthly trend fall back to the saved snapshot, while the game log and scoring mix show an "unavailable" message. The Team Detail page shows a `Live from ESPN` or `Curated fallback` indicator so the provenance is visible.
 
 ## How the advanced metrics are calculated
 
-The player detail page displays PER, TS%, WS, and BPM as values from the curated season dataset. They are not recomputed in the browser because the source dataset already contains the season-level values.
+The player detail page displays PER, WS, and BPM from the hand-entered dataset. TS% is computed from ESPN season totals: `PTS / (2 × (FGA + 0.44 × FTA))`.
 
 The radar chart normalizes ordinary box-score values for visual comparison rather than presenting a new league metric:
 
@@ -41,7 +44,8 @@ The Team Detail shooting chart maps ESPN's official team statistics directly to 
 - Recent games: cached for 120 seconds.
 - Standings: cached for 300 seconds (5 minutes).
 - Team Detail: roster, shooting statistics, and the next five future scheduled games are cached for 300 seconds and refetched every 300 seconds.
-- Curated player data: static until the source file is intentionally updated.
+- Player Detail: cached for 1 hour.
+- Saved player data: static until the source file is intentionally updated.
 
 The requests run through tRPC, so the browser does not need ESPN credentials or direct API-key configuration. A refresh after a cache window, a full page reload, or a new navigation to a detail page obtains fresh public data when ESPN is available.
 

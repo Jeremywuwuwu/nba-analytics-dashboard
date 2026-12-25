@@ -53,11 +53,11 @@ const MONTHS = ["Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr"];
 
 function buildTrendData(players: Player[], metric: "ppg" | "rpg" | "apg" | "fgPct") {
   return MONTHS.map((month) => {
-    const entry: Record<string, number | string> = { month };
+    const entry: Record<string, number | string | null> = { month };
     players.forEach((p) => {
       const trends = PLAYER_SEASON_TRENDS[p.id];
       const point = trends?.find((t) => t.month === month);
-      entry[p.name] = point ? point[metric] : 0;
+      entry[p.name] = point ? point[metric] : null; // no point for months the player missed
     });
     return entry;
   });
@@ -297,6 +297,7 @@ export default function PlayerComparison({ selectedIds, onRemove, onClear }: Pla
               <Tooltip content={<CustomTooltip />} />
               {players.map((p, i) => (
                 <Line
+                  connectNulls
                   key={p.id}
                   type="monotone"
                   dataKey={p.name}
@@ -329,6 +330,7 @@ export default function PlayerComparison({ selectedIds, onRemove, onClear }: Pla
               <Tooltip content={<CustomTooltip />} />
               {players.map((p, i) => (
                 <Line
+                  connectNulls
                   key={p.id}
                   type="monotone"
                   dataKey={p.name}
@@ -361,6 +363,7 @@ export default function PlayerComparison({ selectedIds, onRemove, onClear }: Pla
               <Tooltip content={<CustomTooltip />} />
               {players.map((p, i) => (
                 <Line
+                  connectNulls
                   key={p.id}
                   type="monotone"
                   dataKey={p.name}
@@ -393,6 +396,7 @@ export default function PlayerComparison({ selectedIds, onRemove, onClear }: Pla
               <Tooltip content={<CustomTooltip />} />
               {players.map((p, i) => (
                 <Line
+                  connectNulls
                   key={p.id}
                   type="monotone"
                   dataKey={p.name}

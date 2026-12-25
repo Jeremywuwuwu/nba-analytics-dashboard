@@ -13,6 +13,7 @@ import {
   getStandings,
   getTeams,
   getTeamDetail,
+  getPlayerSeason,
 } from "./espnApi";
 
 export const nbaRouter = router({
@@ -69,6 +70,18 @@ export const nbaRouter = router({
       return [];
     }
   }),
+
+  /** One player's regular season: averages, monthly trend, scoring mix, last 10 games. */
+  playerSeason: publicProcedure
+    .input(z.object({ espnId: z.string().regex(/^\d+$/) }))
+    .query(async ({ input }) => {
+      try {
+        return await getPlayerSeason(input.espnId);
+      } catch (err) {
+        console.error("[NBA] getPlayerSeason error:", err);
+        return null;
+      }
+    }),
 
   /** Roster, shooting splits, and next five scheduled games for one team. */
   teamDetail: publicProcedure

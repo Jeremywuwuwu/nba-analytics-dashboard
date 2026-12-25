@@ -1,11 +1,13 @@
 /**
  * NBA Analytics Dashboard — Data Layer
  * Design: "Fast Break" — Premium Sports Analytics
- * Data: 2024-25 NBA Season curated statistics
+ * Data: 2024-25 NBA regular season. Box-score averages, TS% and monthly trends
+ * come from ESPN; PER, win shares, BPM and +/- are hand-entered.
  */
 
 export interface Player {
   id: number;
+  espnId: string;
   name: string;
   team: string;
   teamAbbr: string;
@@ -52,25 +54,6 @@ export interface Team {
   secondaryColor: string;
 }
 
-export interface GameLog {
-  date: string;
-  opponent: string;
-  result: "W" | "L";
-  pts: number;
-  reb: number;
-  ast: number;
-  stl: number;
-  blk: number;
-  fgm: number;
-  fga: number;
-  fg3m: number;
-  fg3a: number;
-  ftm: number;
-  fta: number;
-  plusMinus: number;
-  min: number;
-}
-
 export interface SeasonTrend {
   month: string;
   ppg: number;
@@ -81,109 +64,109 @@ export interface SeasonTrend {
 
 export const TOP_PLAYERS: Player[] = [
   {
-    id: 1, name: "Shai Gilgeous-Alexander", team: "Oklahoma City Thunder", teamAbbr: "OKC",
-    position: "PG", age: 26, number: "2", gp: 68, mpg: 33.8,
-    ppg: 32.7, rpg: 5.5, apg: 6.4, spg: 2.0, bpg: 1.0, topg: 2.8,
-    fgPct: 51.9, fg3Pct: 37.8, ftPct: 87.4, plusMinus: 9.8,
-    per: 31.2, ts: 63.8, ws: 14.2, bpm: 9.4,
+    id: 1, espnId: "4278073", name: "Shai Gilgeous-Alexander", team: "Oklahoma City Thunder", teamAbbr: "OKC",
+    position: "PG", age: 26, number: "2", gp: 76, mpg: 34.2,
+    ppg: 32.7, rpg: 5.0, apg: 6.4, spg: 1.7, bpg: 1.0, topg: 2.4,
+    fgPct: 51.9, fg3Pct: 37.5, ftPct: 89.8, plusMinus: 9.8,
+    per: 31.2, ts: 63.7, ws: 14.2, bpm: 9.4,
   },
   {
-    id: 2, name: "Nikola Jokic", team: "Denver Nuggets", teamAbbr: "DEN",
-    position: "C", age: 30, number: "15", gp: 70, mpg: 34.6,
-    ppg: 29.6, rpg: 13.0, apg: 10.2, spg: 1.4, bpg: 0.9, topg: 3.5,
-    fgPct: 57.3, fg3Pct: 35.9, ftPct: 81.7, plusMinus: 11.2,
-    per: 34.8, ts: 65.4, ws: 16.8, bpm: 12.1,
+    id: 2, espnId: "3112335", name: "Nikola Jokic", team: "Denver Nuggets", teamAbbr: "DEN",
+    position: "C", age: 30, number: "15", gp: 70, mpg: 36.7,
+    ppg: 29.6, rpg: 12.7, apg: 10.2, spg: 1.8, bpg: 0.6, topg: 3.3,
+    fgPct: 57.6, fg3Pct: 41.7, ftPct: 80.0, plusMinus: 11.2,
+    per: 34.8, ts: 66.3, ws: 16.8, bpm: 12.1,
   },
   {
-    id: 3, name: "Giannis Antetokounmpo", team: "Milwaukee Bucks", teamAbbr: "MIL",
-    position: "PF", age: 30, number: "34", gp: 65, mpg: 35.1,
-    ppg: 30.4, rpg: 11.9, apg: 6.5, spg: 1.2, bpg: 1.1, topg: 3.4,
-    fgPct: 61.0, fg3Pct: 27.4, ftPct: 65.2, plusMinus: 7.3,
-    per: 32.1, ts: 64.2, ws: 13.4, bpm: 10.2,
+    id: 3, espnId: "3032977", name: "Giannis Antetokounmpo", team: "Milwaukee Bucks", teamAbbr: "MIL",
+    position: "PF", age: 30, number: "34", gp: 67, mpg: 34.2,
+    ppg: 30.4, rpg: 11.9, apg: 6.5, spg: 0.9, bpg: 1.2, topg: 3.1,
+    fgPct: 60.1, fg3Pct: 22.2, ftPct: 61.7, plusMinus: 7.3,
+    per: 32.1, ts: 62.5, ws: 13.4, bpm: 10.2,
   },
   {
-    id: 4, name: "Luka Doncic", team: "Los Angeles Lakers", teamAbbr: "LAL",
-    position: "PG", age: 26, number: "77", gp: 58, mpg: 35.7,
-    ppg: 28.7, rpg: 8.6, apg: 8.0, spg: 1.4, bpg: 0.5, topg: 3.8,
-    fgPct: 47.2, fg3Pct: 37.5, ftPct: 79.3, plusMinus: 5.1,
-    per: 28.9, ts: 59.8, ws: 9.8, bpm: 8.2,
+    id: 4, espnId: "3945274", name: "Luka Doncic", team: "Los Angeles Lakers", teamAbbr: "LAL",
+    position: "PG", age: 26, number: "77", gp: 50, mpg: 35.4,
+    ppg: 28.2, rpg: 8.2, apg: 7.7, spg: 1.8, bpg: 0.4, topg: 3.6,
+    fgPct: 45.0, fg3Pct: 36.8, ftPct: 78.2, plusMinus: 5.1,
+    per: 28.9, ts: 58.7, ws: 9.8, bpm: 8.2,
   },
   {
-    id: 5, name: "Jayson Tatum", team: "Boston Celtics", teamAbbr: "BOS",
-    position: "SF", age: 27, number: "0", gp: 71, mpg: 35.4,
-    ppg: 26.9, rpg: 8.1, apg: 4.9, spg: 1.1, bpg: 0.6, topg: 2.7,
-    fgPct: 46.8, fg3Pct: 37.2, ftPct: 82.1, plusMinus: 8.4,
-    per: 24.7, ts: 59.3, ws: 11.2, bpm: 6.8,
+    id: 5, espnId: "4065648", name: "Jayson Tatum", team: "Boston Celtics", teamAbbr: "BOS",
+    position: "SF", age: 27, number: "0", gp: 72, mpg: 36.4,
+    ppg: 26.8, rpg: 8.7, apg: 6.0, spg: 1.1, bpg: 0.5, topg: 2.9,
+    fgPct: 45.2, fg3Pct: 34.3, ftPct: 81.4, plusMinus: 8.4,
+    per: 24.7, ts: 58.2, ws: 11.2, bpm: 6.8,
   },
   {
-    id: 6, name: "Anthony Edwards", team: "Minnesota Timberwolves", teamAbbr: "MIN",
-    position: "SG", age: 23, number: "5", gp: 72, mpg: 35.2,
-    ppg: 26.4, rpg: 5.4, apg: 5.1, spg: 1.3, bpg: 0.6, topg: 3.1,
-    fgPct: 46.3, fg3Pct: 36.9, ftPct: 83.2, plusMinus: 6.7,
-    per: 23.4, ts: 58.7, ws: 10.1, bpm: 5.9,
+    id: 6, espnId: "4594268", name: "Anthony Edwards", team: "Minnesota Timberwolves", teamAbbr: "MIN",
+    position: "SG", age: 23, number: "5", gp: 79, mpg: 36.3,
+    ppg: 27.6, rpg: 5.7, apg: 4.5, spg: 1.2, bpg: 0.6, topg: 3.2,
+    fgPct: 44.7, fg3Pct: 39.5, ftPct: 83.7, plusMinus: 6.7,
+    per: 23.4, ts: 59.5, ws: 10.1, bpm: 5.9,
   },
   {
-    id: 7, name: "LeBron James", team: "Los Angeles Lakers", teamAbbr: "LAL",
-    position: "SF", age: 40, number: "23", gp: 67, mpg: 34.9,
-    ppg: 24.3, rpg: 7.8, apg: 8.2, spg: 1.1, bpg: 0.5, topg: 3.6,
-    fgPct: 52.4, fg3Pct: 40.1, ftPct: 74.9, plusMinus: 4.2,
-    per: 25.3, ts: 61.8, ws: 8.9, bpm: 5.4,
+    id: 7, espnId: "1966", name: "LeBron James", team: "Los Angeles Lakers", teamAbbr: "LAL",
+    position: "SF", age: 40, number: "23", gp: 70, mpg: 34.9,
+    ppg: 24.4, rpg: 7.8, apg: 8.2, spg: 1.0, bpg: 0.6, topg: 3.7,
+    fgPct: 51.3, fg3Pct: 37.6, ftPct: 78.2, plusMinus: 4.2,
+    per: 25.3, ts: 60.4, ws: 8.9, bpm: 5.4,
   },
   {
-    id: 8, name: "Stephen Curry", team: "Golden State Warriors", teamAbbr: "GSW",
-    position: "PG", age: 37, number: "30", gp: 69, mpg: 32.7,
-    ppg: 24.6, rpg: 4.6, apg: 5.2, spg: 0.9, bpg: 0.3, topg: 2.9,
-    fgPct: 46.2, fg3Pct: 41.3, ftPct: 92.3, plusMinus: 5.8,
-    per: 23.8, ts: 62.4, ws: 9.7, bpm: 5.1,
+    id: 8, espnId: "3975", name: "Stephen Curry", team: "Golden State Warriors", teamAbbr: "GSW",
+    position: "PG", age: 37, number: "30", gp: 70, mpg: 32.2,
+    ppg: 24.5, rpg: 4.4, apg: 6.0, spg: 1.1, bpg: 0.4, topg: 2.9,
+    fgPct: 44.8, fg3Pct: 39.7, ftPct: 93.3, plusMinus: 5.8,
+    per: 23.8, ts: 61.8, ws: 9.7, bpm: 5.1,
   },
   {
-    id: 9, name: "Kevin Durant", team: "Phoenix Suns", teamAbbr: "PHX",
-    position: "SF", age: 36, number: "35", gp: 66, mpg: 36.1,
-    ppg: 27.1, rpg: 6.8, apg: 4.2, spg: 0.9, bpg: 1.2, topg: 3.1,
-    fgPct: 52.8, fg3Pct: 41.8, ftPct: 85.6, plusMinus: 3.9,
-    per: 26.4, ts: 63.1, ws: 9.2, bpm: 6.1,
+    id: 9, espnId: "3202", name: "Kevin Durant", team: "Phoenix Suns", teamAbbr: "PHX",
+    position: "SF", age: 36, number: "35", gp: 62, mpg: 36.5,
+    ppg: 26.6, rpg: 6.0, apg: 4.2, spg: 0.8, bpg: 1.2, topg: 3.1,
+    fgPct: 52.7, fg3Pct: 43.0, ftPct: 83.9, plusMinus: 3.9,
+    per: 26.4, ts: 64.2, ws: 9.2, bpm: 6.1,
   },
   {
-    id: 10, name: "Donovan Mitchell", team: "Cleveland Cavaliers", teamAbbr: "CLE",
-    position: "SG", age: 28, number: "45", gp: 70, mpg: 34.8,
-    ppg: 26.1, rpg: 5.1, apg: 5.8, spg: 1.5, bpg: 0.5, topg: 2.6,
-    fgPct: 47.9, fg3Pct: 38.4, ftPct: 86.7, plusMinus: 7.1,
-    per: 24.1, ts: 60.2, ws: 10.4, bpm: 6.3,
+    id: 10, espnId: "3908809", name: "Donovan Mitchell", team: "Cleveland Cavaliers", teamAbbr: "CLE",
+    position: "SG", age: 28, number: "45", gp: 71, mpg: 31.4,
+    ppg: 24.0, rpg: 4.5, apg: 5.0, spg: 1.3, bpg: 0.2, topg: 2.1,
+    fgPct: 44.3, fg3Pct: 36.8, ftPct: 82.3, plusMinus: 7.1,
+    per: 24.1, ts: 57.5, ws: 10.4, bpm: 6.3,
   },
   {
-    id: 11, name: "Tyrese Haliburton", team: "Indiana Pacers", teamAbbr: "IND",
-    position: "PG", age: 25, number: "0", gp: 62, mpg: 33.4,
-    ppg: 20.1, rpg: 3.9, apg: 10.9, spg: 1.4, bpg: 0.4, topg: 3.2,
-    fgPct: 47.3, fg3Pct: 38.9, ftPct: 88.1, plusMinus: 6.2,
-    per: 22.7, ts: 60.8, ws: 8.6, bpm: 5.7,
+    id: 11, espnId: "4396993", name: "Tyrese Haliburton", team: "Indiana Pacers", teamAbbr: "IND",
+    position: "PG", age: 25, number: "0", gp: 73, mpg: 33.6,
+    ppg: 18.6, rpg: 3.5, apg: 9.2, spg: 1.4, bpg: 0.7, topg: 1.6,
+    fgPct: 47.3, fg3Pct: 38.8, ftPct: 85.1, plusMinus: 6.2,
+    per: 22.7, ts: 61.6, ws: 8.6, bpm: 5.7,
   },
   {
-    id: 12, name: "Devin Booker", team: "Phoenix Suns", teamAbbr: "PHX",
-    position: "SG", age: 28, number: "1", gp: 68, mpg: 35.3,
-    ppg: 25.3, rpg: 4.5, apg: 6.9, spg: 0.8, bpg: 0.4, topg: 3.3,
-    fgPct: 48.1, fg3Pct: 36.7, ftPct: 89.4, plusMinus: 2.1,
-    per: 22.9, ts: 60.1, ws: 7.8, bpm: 4.3,
+    id: 12, espnId: "3136193", name: "Devin Booker", team: "Phoenix Suns", teamAbbr: "PHX",
+    position: "SG", age: 28, number: "1", gp: 75, mpg: 37.3,
+    ppg: 25.6, rpg: 4.1, apg: 7.1, spg: 0.9, bpg: 0.2, topg: 2.9,
+    fgPct: 46.1, fg3Pct: 33.2, ftPct: 89.4, plusMinus: 2.1,
+    per: 22.9, ts: 58.9, ws: 7.8, bpm: 4.3,
   },
   {
-    id: 13, name: "Bam Adebayo", team: "Miami Heat", teamAbbr: "MIA",
-    position: "C", age: 27, number: "13", gp: 71, mpg: 34.7,
-    ppg: 19.6, rpg: 10.4, apg: 4.1, spg: 1.1, bpg: 0.9, topg: 2.4,
-    fgPct: 53.7, fg3Pct: 0.0, ftPct: 72.3, plusMinus: 4.8,
-    per: 22.1, ts: 59.4, ws: 8.9, bpm: 3.8,
+    id: 13, espnId: "4066261", name: "Bam Adebayo", team: "Miami Heat", teamAbbr: "MIA",
+    position: "C", age: 27, number: "13", gp: 78, mpg: 34.3,
+    ppg: 18.1, rpg: 9.6, apg: 4.3, spg: 1.3, bpg: 0.7, topg: 2.1,
+    fgPct: 48.5, fg3Pct: 35.7, ftPct: 76.5, plusMinus: 4.8,
+    per: 22.1, ts: 56.1, ws: 8.9, bpm: 3.8,
   },
   {
-    id: 14, name: "Trae Young", team: "Atlanta Hawks", teamAbbr: "ATL",
-    position: "PG", age: 26, number: "11", gp: 68, mpg: 34.2,
-    ppg: 23.8, rpg: 3.2, apg: 11.4, spg: 1.0, bpg: 0.2, topg: 4.1,
-    fgPct: 43.7, fg3Pct: 36.2, ftPct: 87.9, plusMinus: -2.4,
-    per: 21.8, ts: 58.3, ws: 5.4, bpm: 3.1,
+    id: 14, espnId: "4277905", name: "Trae Young", team: "Atlanta Hawks", teamAbbr: "ATL",
+    position: "PG", age: 26, number: "11", gp: 76, mpg: 36.0,
+    ppg: 24.2, rpg: 3.1, apg: 11.6, spg: 1.2, bpg: 0.2, topg: 4.7,
+    fgPct: 41.1, fg3Pct: 34.0, ftPct: 87.5, plusMinus: -2.4,
+    per: 21.8, ts: 56.7, ws: 5.4, bpm: 3.1,
   },
   {
-    id: 15, name: "Ja Morant", team: "Memphis Grizzlies", teamAbbr: "MEM",
-    position: "PG", age: 25, number: "12", gp: 55, mpg: 32.1,
-    ppg: 22.4, rpg: 5.6, apg: 8.1, spg: 1.2, bpg: 0.5, topg: 3.4,
-    fgPct: 47.8, fg3Pct: 32.1, ftPct: 75.6, plusMinus: 1.8,
-    per: 21.4, ts: 57.9, ws: 5.8, bpm: 3.6,
+    id: 15, espnId: "4279888", name: "Ja Morant", team: "Memphis Grizzlies", teamAbbr: "MEM",
+    position: "PG", age: 25, number: "12", gp: 50, mpg: 30.4,
+    ppg: 23.2, rpg: 4.1, apg: 7.3, spg: 1.2, bpg: 0.2, topg: 3.7,
+    fgPct: 45.4, fg3Pct: 30.9, ftPct: 82.4, plusMinus: 1.8,
+    per: 21.4, ts: 56.3, ws: 5.8, bpm: 3.6,
   },
 ];
 
@@ -304,29 +287,6 @@ export const TEAM_STANDINGS: Team[] = [
   },
 ];
 
-export const PLAYER_GAME_LOG: GameLog[] = [
-  { date: "Apr 5", opponent: "LAL", result: "W", pts: 38, reb: 6, ast: 7, stl: 3, blk: 1, fgm: 14, fga: 24, fg3m: 3, fg3a: 7, ftm: 7, fta: 8, plusMinus: 18, min: 36 },
-  { date: "Apr 3", opponent: "GSW", result: "W", pts: 42, reb: 4, ast: 8, stl: 2, blk: 0, fgm: 16, fga: 27, fg3m: 4, fg3a: 9, ftm: 6, fta: 7, plusMinus: 22, min: 38 },
-  { date: "Apr 1", opponent: "DEN", result: "L", pts: 28, reb: 7, ast: 5, stl: 1, blk: 1, fgm: 10, fga: 22, fg3m: 2, fg3a: 6, ftm: 6, fta: 7, plusMinus: -4, min: 37 },
-  { date: "Mar 30", opponent: "MEM", result: "W", pts: 35, reb: 5, ast: 9, stl: 2, blk: 0, fgm: 13, fga: 23, fg3m: 3, fg3a: 8, ftm: 6, fta: 6, plusMinus: 14, min: 35 },
-  { date: "Mar 28", opponent: "SAC", result: "W", pts: 31, reb: 6, ast: 6, stl: 3, blk: 2, fgm: 11, fga: 20, fg3m: 3, fg3a: 7, ftm: 6, fta: 7, plusMinus: 9, min: 34 },
-  { date: "Mar 26", opponent: "PHX", result: "W", pts: 44, reb: 5, ast: 7, stl: 2, blk: 1, fgm: 16, fga: 26, fg3m: 5, fg3a: 10, ftm: 7, fta: 8, plusMinus: 20, min: 39 },
-  { date: "Mar 24", opponent: "MIN", result: "W", pts: 29, reb: 4, ast: 8, stl: 1, blk: 0, fgm: 11, fga: 21, fg3m: 2, fg3a: 6, ftm: 5, fta: 6, plusMinus: 7, min: 34 },
-  { date: "Mar 22", opponent: "DAL", result: "L", pts: 24, reb: 5, ast: 6, stl: 1, blk: 1, fgm: 9, fga: 20, fg3m: 1, fg3a: 5, ftm: 5, fta: 6, plusMinus: -8, min: 36 },
-  { date: "Mar 20", opponent: "HOU", result: "W", pts: 37, reb: 6, ast: 7, stl: 3, blk: 0, fgm: 14, fga: 25, fg3m: 3, fg3a: 8, ftm: 6, fta: 7, plusMinus: 16, min: 37 },
-  { date: "Mar 18", opponent: "NOP", result: "W", pts: 33, reb: 5, ast: 8, stl: 2, blk: 1, fgm: 12, fga: 22, fg3m: 4, fg3a: 9, ftm: 5, fta: 6, plusMinus: 11, min: 35 },
-];
-
-export const SEASON_TRENDS: SeasonTrend[] = [
-  { month: "Oct", ppg: 28.4, rpg: 5.1, apg: 5.8, fgPct: 49.2 },
-  { month: "Nov", ppg: 30.1, rpg: 5.3, apg: 6.1, fgPct: 51.4 },
-  { month: "Dec", ppg: 31.8, rpg: 5.4, apg: 6.3, fgPct: 52.7 },
-  { month: "Jan", ppg: 33.2, rpg: 5.6, apg: 6.5, fgPct: 53.1 },
-  { month: "Feb", ppg: 34.1, rpg: 5.7, apg: 6.8, fgPct: 52.4 },
-  { month: "Mar", ppg: 33.8, rpg: 5.5, apg: 6.4, fgPct: 51.9 },
-  { month: "Apr", ppg: 34.6, rpg: 5.8, apg: 6.6, fgPct: 53.2 },
-];
-
 export const SCORING_LEADERS = TOP_PLAYERS.slice().sort((a, b) => b.ppg - a.ppg).slice(0, 10);
 export const ASSIST_LEADERS = TOP_PLAYERS.slice().sort((a, b) => b.apg - a.apg).slice(0, 10);
 export const REBOUND_LEADERS = TOP_PLAYERS.slice().sort((a, b) => b.rpg - a.rpg).slice(0, 10);
@@ -343,111 +303,159 @@ export const TEAM_STATS_COMPARISON = [
   { category: "REB", OKC: 43.8, BOS: 44.2, CLE: 42.7, DEN: 46.1, LAL: 43.4 },
 ];
 
-// Per-player monthly season trends for comparison mode
+// Real monthly regular-season averages from ESPN game logs (2024-25).
+// Months a player missed entirely are left out.
 export const PLAYER_SEASON_TRENDS: Record<number, SeasonTrend[]> = {
-  // SGA
+  // Shai Gilgeous-Alexander
   1: [
-    { month: "Oct", ppg: 28.4, rpg: 5.1, apg: 5.8, fgPct: 49.2 },
-    { month: "Nov", ppg: 30.1, rpg: 5.3, apg: 6.1, fgPct: 51.4 },
-    { month: "Dec", ppg: 31.8, rpg: 5.4, apg: 6.3, fgPct: 52.7 },
-    { month: "Jan", ppg: 33.2, rpg: 5.6, apg: 6.5, fgPct: 53.1 },
-    { month: "Feb", ppg: 34.1, rpg: 5.7, apg: 6.8, fgPct: 52.4 },
-    { month: "Mar", ppg: 33.8, rpg: 5.5, apg: 6.4, fgPct: 51.9 },
-    { month: "Apr", ppg: 34.6, rpg: 5.8, apg: 6.6, fgPct: 53.2 },
+    { month: "Oct", ppg: 26.0, rpg: 7.5, apg: 6.0, fgPct: 42.7 },
+    { month: "Nov", ppg: 30.9, rpg: 4.7, apg: 6.7, fgPct: 52.5 },
+    { month: "Dec", ppg: 33.3, rpg: 5.8, apg: 5.2, fgPct: 56.3 },
+    { month: "Jan", ppg: 35.6, rpg: 4.5, apg: 5.8, fgPct: 53.0 },
+    { month: "Feb", ppg: 31.7, rpg: 4.9, apg: 6.8, fgPct: 50.6 },
+    { month: "Mar", ppg: 34.7, rpg: 4.3, apg: 7.4, fgPct: 51.7 },
+    { month: "Apr", ppg: 30.8, rpg: 4.8, apg: 6.5, fgPct: 47.4 },
   ],
-  // Jokic
+  // Nikola Jokic
   2: [
-    { month: "Oct", ppg: 25.2, rpg: 11.8, apg: 9.1, fgPct: 54.1 },
-    { month: "Nov", ppg: 27.4, rpg: 12.4, apg: 9.8, fgPct: 56.2 },
-    { month: "Dec", ppg: 28.9, rpg: 12.9, apg: 10.1, fgPct: 57.4 },
-    { month: "Jan", ppg: 30.1, rpg: 13.2, apg: 10.5, fgPct: 58.1 },
-    { month: "Feb", ppg: 31.4, rpg: 13.5, apg: 10.8, fgPct: 57.8 },
-    { month: "Mar", ppg: 30.8, rpg: 13.1, apg: 10.3, fgPct: 57.3 },
-    { month: "Apr", ppg: 31.2, rpg: 13.4, apg: 10.6, fgPct: 58.4 },
+    { month: "Oct", ppg: 31.5, rpg: 12.3, apg: 9.3, fgPct: 57.3 },
+    { month: "Nov", ppg: 29.0, rpg: 13.5, apg: 11.2, fgPct: 56.5 },
+    { month: "Dec", ppg: 32.2, rpg: 12.6, apg: 8.4, fgPct: 55.9 },
+    { month: "Jan", ppg: 27.0, rpg: 12.8, apg: 11.4, fgPct: 58.5 },
+    { month: "Feb", ppg: 27.3, rpg: 12.3, apg: 11.6, fgPct: 61.0 },
+    { month: "Mar", ppg: 30.0, rpg: 13.3, apg: 8.8, fgPct: 55.7 },
+    { month: "Apr", ppg: 33.2, rpg: 12.0, apg: 10.5, fgPct: 60.0 },
   ],
-  // Giannis
+  // Giannis Antetokounmpo
   3: [
-    { month: "Oct", ppg: 26.8, rpg: 10.9, apg: 5.8, fgPct: 58.2 },
-    { month: "Nov", ppg: 28.4, rpg: 11.4, apg: 6.2, fgPct: 59.7 },
-    { month: "Dec", ppg: 29.7, rpg: 11.7, apg: 6.4, fgPct: 60.8 },
-    { month: "Jan", ppg: 31.2, rpg: 12.1, apg: 6.7, fgPct: 61.4 },
-    { month: "Feb", ppg: 32.1, rpg: 12.3, apg: 6.9, fgPct: 61.2 },
-    { month: "Mar", ppg: 30.9, rpg: 11.9, apg: 6.5, fgPct: 61.0 },
-    { month: "Apr", ppg: 31.8, rpg: 12.2, apg: 6.8, fgPct: 61.5 },
+    { month: "Oct", ppg: 30.4, rpg: 11.6, apg: 5.8, fgPct: 65.6 },
+    { month: "Nov", ppg: 34.0, rpg: 12.1, apg: 7.0, fgPct: 59.3 },
+    { month: "Dec", ppg: 31.9, rpg: 10.9, apg: 4.5, fgPct: 61.4 },
+    { month: "Jan", ppg: 30.5, rpg: 13.2, apg: 5.7, fgPct: 60.0 },
+    { month: "Feb", ppg: 24.8, rpg: 11.7, apg: 5.7, fgPct: 59.8 },
+    { month: "Mar", ppg: 28.3, rpg: 11.2, apg: 6.3, fgPct: 58.4 },
+    { month: "Apr", ppg: 31.8, rpg: 12.0, apg: 11.8, fgPct: 60.7 },
   ],
-  // Luka
+  // Luka Doncic
   4: [
-    { month: "Oct", ppg: 24.1, rpg: 7.8, apg: 7.2, fgPct: 44.8 },
-    { month: "Nov", ppg: 26.3, rpg: 8.2, apg: 7.8, fgPct: 46.1 },
-    { month: "Dec", ppg: 28.1, rpg: 8.5, apg: 8.1, fgPct: 47.4 },
-    { month: "Jan", ppg: 29.4, rpg: 8.7, apg: 8.3, fgPct: 47.8 },
-    { month: "Feb", ppg: 30.2, rpg: 8.9, apg: 8.5, fgPct: 47.2 },
-    { month: "Mar", ppg: 28.7, rpg: 8.6, apg: 8.0, fgPct: 47.2 },
-    { month: "Apr", ppg: 29.1, rpg: 8.8, apg: 8.2, fgPct: 47.6 },
+    { month: "Oct", ppg: 27.2, rpg: 8.4, apg: 6.0, fgPct: 38.7 },
+    { month: "Nov", ppg: 28.6, rpg: 7.2, apg: 8.6, fgPct: 46.6 },
+    { month: "Dec", ppg: 28.3, rpg: 9.5, apg: 8.1, fgPct: 52.3 },
+    { month: "Feb", ppg: 21.0, rpg: 8.6, apg: 6.4, fgPct: 37.3 },
+    { month: "Mar", ppg: 30.1, rpg: 8.4, apg: 8.6, fgPct: 43.1 },
+    { month: "Apr", ppg: 31.8, rpg: 6.7, apg: 6.2, fgPct: 52.5 },
   ],
-  // Tatum
+  // Jayson Tatum
   5: [
-    { month: "Oct", ppg: 23.1, rpg: 7.4, apg: 4.2, fgPct: 44.1 },
-    { month: "Nov", ppg: 24.8, rpg: 7.8, apg: 4.6, fgPct: 45.7 },
-    { month: "Dec", ppg: 26.2, rpg: 8.0, apg: 4.8, fgPct: 46.4 },
-    { month: "Jan", ppg: 27.4, rpg: 8.2, apg: 5.1, fgPct: 47.1 },
-    { month: "Feb", ppg: 28.1, rpg: 8.4, apg: 5.3, fgPct: 46.8 },
-    { month: "Mar", ppg: 26.9, rpg: 8.1, apg: 4.9, fgPct: 46.8 },
-    { month: "Apr", ppg: 27.3, rpg: 8.3, apg: 5.0, fgPct: 47.2 },
+    { month: "Oct", ppg: 30.2, rpg: 7.0, apg: 5.2, fgPct: 48.6 },
+    { month: "Nov", ppg: 28.2, rpg: 9.1, apg: 6.0, fgPct: 45.2 },
+    { month: "Dec", ppg: 27.5, rpg: 11.3, apg: 5.0, fgPct: 47.3 },
+    { month: "Jan", ppg: 23.6, rpg: 7.7, apg: 5.6, fgPct: 42.3 },
+    { month: "Feb", ppg: 28.3, rpg: 8.4, apg: 7.0, fgPct: 46.9 },
+    { month: "Mar", ppg: 27.9, rpg: 8.7, apg: 6.5, fgPct: 45.2 },
+    { month: "Apr", ppg: 21.8, rpg: 6.5, apg: 7.0, fgPct: 40.5 },
   ],
-  // Ant Edwards
+  // Anthony Edwards
   6: [
-    { month: "Oct", ppg: 22.4, rpg: 4.8, apg: 4.4, fgPct: 44.2 },
-    { month: "Nov", ppg: 24.1, rpg: 5.1, apg: 4.8, fgPct: 45.4 },
-    { month: "Dec", ppg: 25.8, rpg: 5.3, apg: 5.0, fgPct: 46.1 },
-    { month: "Jan", ppg: 27.2, rpg: 5.5, apg: 5.2, fgPct: 46.7 },
-    { month: "Feb", ppg: 27.9, rpg: 5.6, apg: 5.4, fgPct: 46.3 },
-    { month: "Mar", ppg: 26.4, rpg: 5.4, apg: 5.1, fgPct: 46.3 },
-    { month: "Apr", ppg: 27.1, rpg: 5.5, apg: 5.2, fgPct: 46.8 },
+    { month: "Oct", ppg: 30.0, rpg: 6.3, apg: 3.5, fgPct: 45.6 },
+    { month: "Nov", ppg: 27.1, rpg: 5.1, apg: 3.8, fgPct: 45.2 },
+    { month: "Dec", ppg: 20.5, rpg: 6.1, apg: 4.2, fgPct: 42.7 },
+    { month: "Jan", ppg: 30.3, rpg: 5.8, apg: 5.8, fgPct: 45.7 },
+    { month: "Feb", ppg: 30.7, rpg: 7.5, apg: 4.8, fgPct: 39.1 },
+    { month: "Mar", ppg: 26.6, rpg: 4.5, apg: 4.5, fgPct: 45.9 },
+    { month: "Apr", ppg: 31.4, rpg: 5.6, apg: 4.3, fgPct: 51.0 },
   ],
-  // LeBron
+  // LeBron James
   7: [
-    { month: "Oct", ppg: 21.2, rpg: 7.1, apg: 7.6, fgPct: 50.1 },
-    { month: "Nov", ppg: 22.8, rpg: 7.4, apg: 7.9, fgPct: 51.4 },
-    { month: "Dec", ppg: 23.9, rpg: 7.7, apg: 8.1, fgPct: 52.1 },
-    { month: "Jan", ppg: 24.8, rpg: 7.9, apg: 8.3, fgPct: 52.6 },
-    { month: "Feb", ppg: 25.4, rpg: 8.1, apg: 8.5, fgPct: 52.4 },
-    { month: "Mar", ppg: 24.3, rpg: 7.8, apg: 8.2, fgPct: 52.4 },
-    { month: "Apr", ppg: 24.8, rpg: 8.0, apg: 8.4, fgPct: 52.7 },
+    { month: "Oct", ppg: 21.2, rpg: 6.8, apg: 6.6, fgPct: 48.7 },
+    { month: "Nov", ppg: 22.7, rpg: 8.7, apg: 10.0, fgPct: 50.2 },
+    { month: "Dec", ppg: 25.6, rpg: 6.8, apg: 8.6, fgPct: 49.5 },
+    { month: "Jan", ppg: 24.6, rpg: 7.0, apg: 9.1, fgPct: 54.2 },
+    { month: "Feb", ppg: 29.3, rpg: 10.5, apg: 6.9, fgPct: 55.5 },
+    { month: "Mar", ppg: 21.6, rpg: 8.3, apg: 7.4, fgPct: 45.0 },
+    { month: "Apr", ppg: 24.7, rpg: 4.3, apg: 6.3, fgPct: 54.1 },
   ],
-  // Curry
+  // Stephen Curry
   8: [
-    { month: "Oct", ppg: 21.4, rpg: 4.2, apg: 4.8, fgPct: 44.1 },
-    { month: "Nov", ppg: 22.9, rpg: 4.4, apg: 5.0, fgPct: 45.2 },
-    { month: "Dec", ppg: 24.1, rpg: 4.5, apg: 5.1, fgPct: 45.8 },
-    { month: "Jan", ppg: 25.2, rpg: 4.7, apg: 5.3, fgPct: 46.4 },
-    { month: "Feb", ppg: 25.8, rpg: 4.8, apg: 5.4, fgPct: 46.2 },
-    { month: "Mar", ppg: 24.6, rpg: 4.6, apg: 5.2, fgPct: 46.2 },
-    { month: "Apr", ppg: 25.1, rpg: 4.7, apg: 5.3, fgPct: 46.6 },
+    { month: "Oct", ppg: 18.3, rpg: 5.3, apg: 6.7, fgPct: 41.5 },
+    { month: "Nov", ppg: 23.5, rpg: 5.5, apg: 6.3, fgPct: 47.7 },
+    { month: "Dec", ppg: 21.5, rpg: 3.7, apg: 6.5, fgPct: 40.0 },
+    { month: "Jan", ppg: 22.2, rpg: 4.4, apg: 5.8, fgPct: 44.6 },
+    { month: "Feb", ppg: 30.7, rpg: 3.8, apg: 5.4, fgPct: 45.9 },
+    { month: "Mar", ppg: 23.8, rpg: 3.8, apg: 6.1, fgPct: 43.9 },
+    { month: "Apr", ppg: 29.1, rpg: 5.3, apg: 5.9, fgPct: 47.8 },
   ],
-  // KD
+  // Kevin Durant
   9: [
-    { month: "Oct", ppg: 23.4, rpg: 6.1, apg: 3.8, fgPct: 50.4 },
-    { month: "Nov", ppg: 25.1, rpg: 6.4, apg: 4.0, fgPct: 51.8 },
-    { month: "Dec", ppg: 26.4, rpg: 6.7, apg: 4.1, fgPct: 52.4 },
-    { month: "Jan", ppg: 27.8, rpg: 6.9, apg: 4.3, fgPct: 52.9 },
-    { month: "Feb", ppg: 28.4, rpg: 7.0, apg: 4.4, fgPct: 52.8 },
-    { month: "Mar", ppg: 27.1, rpg: 6.8, apg: 4.2, fgPct: 52.8 },
-    { month: "Apr", ppg: 27.6, rpg: 6.9, apg: 4.3, fgPct: 53.1 },
+    { month: "Oct", ppg: 26.8, rpg: 6.6, apg: 3.2, fgPct: 53.4 },
+    { month: "Nov", ppg: 26.9, rpg: 7.1, apg: 3.1, fgPct: 53.1 },
+    { month: "Dec", ppg: 28.8, rpg: 6.1, apg: 4.6, fgPct: 49.0 },
+    { month: "Jan", ppg: 26.1, rpg: 5.8, apg: 4.7, fgPct: 54.9 },
+    { month: "Feb", ppg: 25.5, rpg: 4.8, apg: 4.6, fgPct: 55.2 },
+    { month: "Mar", ppg: 26.1, rpg: 6.3, apg: 4.2, fgPct: 51.1 },
   ],
-  // Mitchell
+  // Donovan Mitchell
   10: [
-    { month: "Oct", ppg: 22.4, rpg: 4.6, apg: 5.2, fgPct: 45.8 },
-    { month: "Nov", ppg: 24.1, rpg: 4.9, apg: 5.5, fgPct: 46.9 },
-    { month: "Dec", ppg: 25.4, rpg: 5.1, apg: 5.7, fgPct: 47.6 },
-    { month: "Jan", ppg: 26.8, rpg: 5.2, apg: 5.9, fgPct: 48.1 },
-    { month: "Feb", ppg: 27.4, rpg: 5.3, apg: 6.0, fgPct: 47.9 },
-    { month: "Mar", ppg: 26.1, rpg: 5.1, apg: 5.8, fgPct: 47.9 },
-    { month: "Apr", ppg: 26.6, rpg: 5.2, apg: 5.9, fgPct: 48.2 },
+    { month: "Oct", ppg: 23.8, rpg: 2.6, apg: 5.0, fgPct: 50.0 },
+    { month: "Nov", ppg: 24.1, rpg: 5.5, apg: 3.6, fgPct: 43.4 },
+    { month: "Dec", ppg: 23.1, rpg: 4.3, apg: 5.5, fgPct: 46.4 },
+    { month: "Jan", ppg: 24.6, rpg: 3.6, apg: 4.8, fgPct: 43.8 },
+    { month: "Feb", ppg: 25.8, rpg: 4.2, apg: 5.3, fgPct: 48.7 },
+    { month: "Mar", ppg: 22.5, rpg: 5.8, apg: 5.7, fgPct: 37.2 },
+    { month: "Apr", ppg: 24.0, rpg: 5.0, apg: 6.0, fgPct: 48.1 },
+  ],
+  // Tyrese Haliburton
+  11: [
+    { month: "Oct", ppg: 14.6, rpg: 5.0, apg: 6.6, fgPct: 34.6 },
+    { month: "Nov", ppg: 18.5, rpg: 2.9, apg: 9.3, fgPct: 43.2 },
+    { month: "Dec", ppg: 17.8, rpg: 4.0, apg: 8.6, fgPct: 46.7 },
+    { month: "Jan", ppg: 20.3, rpg: 3.5, apg: 8.6, fgPct: 52.3 },
+    { month: "Feb", ppg: 18.8, rpg: 2.8, apg: 9.2, fgPct: 50.3 },
+    { month: "Mar", ppg: 19.8, rpg: 3.8, apg: 11.2, fgPct: 50.6 },
+    { month: "Apr", ppg: 18.6, rpg: 3.8, apg: 10.2, fgPct: 50.8 },
+  ],
+  // Devin Booker
+  12: [
+    { month: "Oct", ppg: 26.4, rpg: 3.2, apg: 5.0, fgPct: 48.2 },
+    { month: "Nov", ppg: 24.1, rpg: 3.6, apg: 7.2, fgPct: 43.1 },
+    { month: "Dec", ppg: 24.8, rpg: 4.0, apg: 6.1, fgPct: 39.6 },
+    { month: "Jan", ppg: 27.3, rpg: 4.7, apg: 7.3, fgPct: 47.5 },
+    { month: "Feb", ppg: 28.0, rpg: 3.7, apg: 7.3, fgPct: 48.5 },
+    { month: "Mar", ppg: 22.3, rpg: 4.5, apg: 7.6, fgPct: 46.2 },
+    { month: "Apr", ppg: 29.2, rpg: 4.0, apg: 7.2, fgPct: 49.6 },
+  ],
+  // Bam Adebayo
+  13: [
+    { month: "Oct", ppg: 11.0, rpg: 7.3, apg: 3.0, fgPct: 39.5 },
+    { month: "Nov", ppg: 17.3, rpg: 10.0, apg: 5.3, fgPct: 43.4 },
+    { month: "Dec", ppg: 16.6, rpg: 10.7, apg: 4.5, fgPct: 48.0 },
+    { month: "Jan", ppg: 15.4, rpg: 9.9, apg: 4.2, fgPct: 48.6 },
+    { month: "Feb", ppg: 21.2, rpg: 9.8, apg: 3.5, fgPct: 55.2 },
+    { month: "Mar", ppg: 20.1, rpg: 8.9, apg: 4.2, fgPct: 49.6 },
+    { month: "Apr", ppg: 23.8, rpg: 8.4, apg: 4.6, fgPct: 48.4 },
+  ],
+  // Trae Young
+  14: [
+    { month: "Oct", ppg: 28.2, rpg: 5.2, apg: 11.6, fgPct: 40.2 },
+    { month: "Nov", ppg: 19.1, rpg: 3.1, apg: 12.2, fgPct: 38.7 },
+    { month: "Dec", ppg: 23.3, rpg: 3.5, apg: 12.2, fgPct: 40.5 },
+    { month: "Jan", ppg: 23.8, rpg: 2.5, apg: 9.7, fgPct: 40.8 },
+    { month: "Feb", ppg: 28.3, rpg: 2.4, apg: 11.6, fgPct: 42.2 },
+    { month: "Mar", ppg: 25.3, rpg: 3.3, apg: 12.0, fgPct: 42.7 },
+    { month: "Apr", ppg: 25.9, rpg: 2.7, apg: 12.0, fgPct: 43.0 },
+  ],
+  // Ja Morant
+  15: [
+    { month: "Oct", ppg: 20.4, rpg: 5.0, apg: 9.4, fgPct: 45.2 },
+    { month: "Nov", ppg: 22.4, rpg: 4.0, apg: 8.8, fgPct: 47.6 },
+    { month: "Dec", ppg: 21.0, rpg: 4.3, apg: 6.7, fgPct: 44.3 },
+    { month: "Jan", ppg: 18.1, rpg: 3.6, apg: 6.5, fgPct: 42.4 },
+    { month: "Feb", ppg: 22.6, rpg: 3.8, apg: 7.1, fgPct: 40.2 },
+    { month: "Mar", ppg: 29.5, rpg: 4.8, apg: 7.6, fgPct: 50.3 },
+    { month: "Apr", ppg: 30.2, rpg: 3.2, apg: 5.8, fgPct: 49.6 },
   ],
 };
 
-// Distinct colors for comparison mode (up to 4 players)
 export const COMPARISON_COLORS = ["#3B82F6", "#F59E0B", "#10B981", "#EF4444"];
 
 export const POSITION_COLORS: Record<string, string> = {

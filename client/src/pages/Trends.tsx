@@ -8,7 +8,7 @@ import {
   Legend, ReferenceLine
 } from "recharts";
 import { TrendingUp, BarChart3, Activity } from "lucide-react";
-import { TOP_PLAYERS, SEASON_TRENDS, TEAM_STATS_COMPARISON, POSITION_COLORS } from "@/lib/nbaData";
+import { TOP_PLAYERS, PLAYER_SEASON_TRENDS, TEAM_STATS_COMPARISON, POSITION_COLORS } from "@/lib/nbaData";
 
 const CustomTooltip = ({ active, payload, label }: any) => {
   if (!active || !payload?.length) return null;
@@ -35,8 +35,8 @@ const efficiencyData = TOP_PLAYERS.map(p => ({
   pos: p.position,
 }));
 
-// Monthly FG% trend
-const fgTrend = SEASON_TRENDS.map(t => ({
+// Monthly FG% trend for Shai Gilgeous-Alexander
+const fgTrend = PLAYER_SEASON_TRENDS[1].map(t => ({
   month: t.month,
   fgPct: t.fgPct,
   ppg: t.ppg,
@@ -100,7 +100,7 @@ export default function Trends() {
           <div className="flex items-center gap-2 mb-4">
             <TrendingUp className="w-4 h-4 text-blue-400" />
             <h3 className="text-white font-bold text-sm" style={{ fontFamily: "'Syne', sans-serif" }}>
-              FG% vs PPG — Monthly Correlation
+              SGA — FG% vs PPG by Month
             </h3>
           </div>
           <ResponsiveContainer width="100%" height={220}>
@@ -108,7 +108,7 @@ export default function Trends() {
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
               <XAxis dataKey="month" tick={{ fill: "rgba(255,255,255,0.35)", fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis yAxisId="left" tick={{ fill: "rgba(255,255,255,0.35)", fontSize: 11 }} axisLine={false} tickLine={false} />
-              <YAxis yAxisId="right" orientation="right" domain={[48, 56]} tick={{ fill: "rgba(255,255,255,0.35)", fontSize: 11 }} axisLine={false} tickLine={false} />
+              <YAxis yAxisId="right" orientation="right" domain={["dataMin - 2", "dataMax + 2"]} tick={{ fill: "rgba(255,255,255,0.35)", fontSize: 11 }} axisLine={false} tickLine={false} />
               <Tooltip content={<CustomTooltip />} />
               <Line yAxisId="left" type="monotone" dataKey="ppg" name="PPG" stroke="#3B82F6" strokeWidth={2.5} dot={{ fill: "#3B82F6", r: 3 }} />
               <Line yAxisId="right" type="monotone" dataKey="fgPct" name="FG%" stroke="#F59E0B" strokeWidth={2.5} dot={{ fill: "#F59E0B", r: 3 }} strokeDasharray="4 2" />

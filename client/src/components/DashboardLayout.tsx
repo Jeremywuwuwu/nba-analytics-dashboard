@@ -139,7 +139,7 @@ export default function DashboardLayout({
           style={{ background: "rgba(59, 130, 246, 0.08)", border: "1px solid rgba(59, 130, 246, 0.15)" }}
         >
           <div className="text-blue-300 font-semibold mb-0.5">2024–25 Regular Season</div>
-          <div className="text-white/40">Data through Apr 5, 2025</div>
+          <div className="text-white/40">Final box-score stats · ESPN</div>
         </div>
       </div>
     </div>

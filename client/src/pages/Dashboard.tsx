@@ -11,14 +11,14 @@ import {
 } from "recharts";
 import { TrendingUp, TrendingDown, Users, Trophy, Activity, ArrowRight, Star, Wifi } from "lucide-react";
 import {
-  TOP_PLAYERS, TEAM_STANDINGS, SEASON_TRENDS, TEAM_STATS_COMPARISON,
+  TOP_PLAYERS, TEAM_STANDINGS, TEAM_STATS_COMPARISON,
   SCORING_LEADERS, EAST_STANDINGS, WEST_STANDINGS
 } from "@/lib/nbaData";
-import { useTodaysGames } from "@/hooks/useNba";
+import { usePlayerSeason, useTodaysGames } from "@/hooks/useNba";
+import ScoringMix from "@/components/ScoringMix";
 import { cn } from "@/lib/utils";
 
 const HERO_BG = "https://d2xsxph8kpxj0f.cloudfront.net/310519663496153499/PM4KysXAdyzTa5mHGNSYJf/nba-hero-bg-FmbkuVw6g9dHefDLKtWwQA.webp";
-const HEATMAP_IMG = "https://d2xsxph8kpxj0f.cloudfront.net/310519663496153499/PM4KysXAdyzTa5mHGNSYJf/nba-court-heatmap-9WA2iv7SCUzDecqtsA2w6J.webp";
 
 // Animated counter hook
 function useCounter(target: number, duration = 1200) {
@@ -142,6 +142,7 @@ function TodaysGamesWidget() {
 
 export default function Dashboard() {
   const leader = TOP_PLAYERS[0]; // SGA
+  const leaderSeason = usePlayerSeason(leader);
   const topTeam = TEAM_STANDINGS.find(t => t.abbr === "OKC")!;
 
   return (
@@ -180,8 +181,8 @@ export default function Dashboard() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
         <StatCard label="League PPG Leader" value={32.7} unit="pts" change={4.2} changeLabel="SGA · OKC" accent="blue" />
         <StatCard label="Top Win %" value={78.0} unit="%" change={2.1} changeLabel="OKC Thunder" accent="amber" />
-        <StatCard label="3P% Leader" value={41.3} unit="%" change={1.8} changeLabel="Steph Curry" accent="green" />
-        <StatCard label="Assist Leader" value={11.4} unit="apg" change={0.9} changeLabel="Trae Young" accent="red" />
+        <StatCard label="Top 3P% (Tracked)" value={43.0} unit="%" change={1.8} changeLabel="Kevin Durant" accent="green" />
+        <StatCard label="Assist Leader" value={11.6} unit="apg" change={0.9} changeLabel="Trae Young" accent="red" />
       </div>
 
       {/* Charts Row */}
@@ -205,7 +206,7 @@ export default function Dashboard() {
             </div>
           </div>
           <ResponsiveContainer width="100%" height={200}>
-            <AreaChart data={SEASON_TRENDS} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
+            <AreaChart data={leaderSeason.monthly} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
               <defs>
                 <linearGradient id="ppgGrad" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="#3B82F6" stopOpacity={0.3} />
@@ -231,26 +232,16 @@ export default function Dashboard() {
           </ResponsiveContainer>
         </div>
 
-        {/* Court Heatmap Card */}
+        {/* Scoring Mix */}
         <div
-          className="rounded-xl overflow-hidden relative flex flex-col"
-          style={{ background: "#0E1628", border: "1px solid rgba(255,255,255,0.06)", minHeight: 280 }}
+          className="rounded-xl p-5"
+          style={{ background: "#0E1628", border: "1px solid rgba(255,255,255,0.06)" }}
         >
-          <div className="p-4 pb-2">
-            <h3 className="text-white font-bold text-sm" style={{ fontFamily: "'Syne', sans-serif" }}>
-              Shot Distribution
-            </h3>
-            <p className="text-white/40 text-xs mt-0.5">SGA — 2024–25 Season</p>
-          </div>
-          <div className="flex-1 relative">
-            <img src={HEATMAP_IMG} alt="Shot Heatmap" className="w-full h-full object-cover opacity-90" />
-            <div className="absolute bottom-0 left-0 right-0 p-3 flex justify-between text-xs"
-              style={{ background: "linear-gradient(to top, rgba(14,22,40,1) 0%, transparent 100%)" }}>
-              <span className="flex items-center gap-1.5 text-amber-400"><span className="w-2 h-2 rounded-full bg-amber-400" />Paint (42%)</span>
-              <span className="flex items-center gap-1.5 text-blue-400"><span className="w-2 h-2 rounded-full bg-blue-400" />3PT (31%)</span>
-              <span className="flex items-center gap-1.5 text-emerald-400"><span className="w-2 h-2 rounded-full bg-emerald-400" />Mid (27%)</span>
-            </div>
-          </div>
+          <h3 className="text-white font-bold text-sm" style={{ fontFamily: "'Syne', sans-serif" }}>
+            Scoring Mix
+          </h3>
+          <p className="text-white/40 text-xs mt-0.5 mb-5">SGA — share of points by shot type, 2024–25</p>
+          <ScoringMix scoring={leaderSeason.scoring} isLoading={leaderSeason.isLoading} />
         </div>
       </div>
 

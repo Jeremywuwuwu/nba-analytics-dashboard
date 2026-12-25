@@ -1,8 +1,8 @@
 /**
  * useNba — React hooks for ESPN public API data via tRPC
  * Completely free, no API key required
- * Live: Games (scoreboard), Standings
- * Static fallback: Player stats (curated 2024-25 data)
+ * Live: Games (scoreboard), Standings, Team Detail, Player Detail
+ * Static: leaderboards and comparison (2024-25 snapshot in nbaData.ts)
  */
 
 import { useMemo } from "react";
@@ -14,6 +14,8 @@ import {
   ASSIST_LEADERS,
   REBOUND_LEADERS,
   TOP_PLAYERS,
+  PLAYER_SEASON_TRENDS,
+  type Player,
   type Team,
 } from "@/lib/nbaData";
 
@@ -174,6 +176,23 @@ export function useLeaders() {
     assistLeaders: ASSIST_LEADERS,
     reboundLeaders: REBOUND_LEADERS,
     isLive: false,
+  };
+}
+
+/** Player season from ESPN. Averages and trend fall back to the saved snapshot; game log and scoring mix do not. */
+export function usePlayerSeason(player: Player) {
+  const query = trpc.nba.playerSeason.useQuery(
+    { espnId: player.espnId },
+    { staleTime: 3_600_000, retry: 1 }
+  );
+  const season = query.data ?? null;
+  return {
+    stats: season ? { ...player, ...season.averages } : player,
+    monthly: season?.monthly ?? PLAYER_SEASON_TRENDS[player.id] ?? [],
+    scoring: season?.scoring,
+    recentGames: season?.recentGames ?? [],
+    isLive: Boolean(season),
+    isLoading: query.isLoading,
   };
 }
 

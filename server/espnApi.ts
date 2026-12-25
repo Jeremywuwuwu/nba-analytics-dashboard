@@ -318,3 +318,121 @@ export async function getTeamDetail(teamId: string): Promise<EspnTeamDetailRespo
   });
   return { team, roster, shooting, games };
 }
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Player season (averages, monthly trend, scoring mix, recent games)
+// ─────────────────────────────────────────────────────────────────────────────
+
+const ESPN_WEB = "https://site.web.api.espn.com/apis/common/v3/sports/basketball/nba";
+
+/** Season shown on the player pages. ESPN labels a season by its end year (2025 = 2024-25). */
+export const PLAYER_SEASON = 2025;
+
+export interface EspnPlayerGame {
+  id: string; date: string; homeAway: "home" | "away"; opponent: string; result: string; score: string;
+  min: number; pts: number; reb: number; ast: number; stl: number; blk: number; tov: number;
+  fg: string; fg3: string; ft: string;
+}
+export interface EspnPlayerSeason {
+  averages: {
+    gp: number; mpg: number; ppg: number; rpg: number; apg: number; spg: number; bpg: number; topg: number;
+    fgPct: number; fg3Pct: number; ftPct: number; ts: number;
+  };
+  /** Points from two-pointers, three-pointers and free throws. */
+  scoring: { two: number; three: number; ft: number };
+  monthly: { month: string; ppg: number; rpg: number; apg: number; fgPct: number }[];
+  recentGames: EspnPlayerGame[];
+}
+
+const MONTH_ORDER = ["Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr"];
+const round1 = (n: number) => Math.round((n + Number.EPSILON) * 10) / 10;
+const madeAttempted = (s: string): [number, number] => {
+  const [made, attempted] = s.split("-").map(Number);
+  return [made, attempted];
+};
+
+/**
+ * Turn ESPN's game log into the data the player page needs.
+ * ESPN files All-Star games and the NBA Cup final under the regular season, but
+ * they do not count toward official stats, so they are left out here.
+ */
+export function parsePlayerSeason(data: any): EspnPlayerSeason | null {
+  const names: string[] = data?.names ?? [];
+  const at = (stats: string[], name: string) => stats[names.indexOf(name)] ?? "0";
+  const FG = "fieldGoalsMade-fieldGoalsAttempted";
+  const FG3 = "threePointFieldGoalsMade-threePointFieldGoalsAttempted";
+  const FT = "freeThrowsMade-freeThrowsAttempted";
+
+  const season = (data?.seasonTypes ?? []).find((s: any) => /^\d{4}-\d{2} Regular Season$/.test(s.displayName ?? ""));
+  const avg: string[] | undefined = season?.summary?.stats?.find((s: any) => s.type === "avg")?.stats;
+  const tot: string[] | undefined = season?.summary?.stats?.find((s: any) => s.type === "total")?.stats;
+  if (!season || !avg || !tot) return null;
+
+  const games: { month: string; stats: string[]; event: any }[] = [];
+  for (const category of season.categories ?? []) {
+    if (category.type !== "event") continue;
+    const label = String(category.displayName ?? "");
+    const month = label.charAt(0).toUpperCase() + label.slice(1, 3).toLowerCase();
+    for (const entry of category.events ?? []) {
+      const event = data.events?.[entry.eventId];
+      if (!event || event.team?.isAllStar || event.eventNote?.includes("Cup Championship")) continue;
+      games.push({ month, stats: entry.stats, event });
+    }
+  }
+  if (!games.length) return null;
+
+  const monthly = MONTH_ORDER.flatMap((month) => {
+    const rows = games.filter((g) => g.month === month);
+    if (!rows.length) return []; // the player missed the whole month
+    const mean = (name: string) => round1(rows.reduce((sum, g) => sum + Number(at(g.stats, name)), 0) / rows.length);
+    const [made, attempted] = rows
+      .map((g) => madeAttempted(at(g.stats, FG)))
+      .reduce(([m, a], [m2, a2]) => [m + m2, a + a2], [0, 0]);
+    return [{
+      month, ppg: mean("points"), rpg: mean("totalRebounds"), apg: mean("assists"),
+      fgPct: attempted ? round1((100 * made) / attempted) : 0,
+    }];
+  });
+
+  const recentGames = [...games]
+    .sort((a, b) => new Date(b.event.gameDate).getTime() - new Date(a.event.gameDate).getTime())
+    .slice(0, 10)
+    .map(({ stats, event }): EspnPlayerGame => ({
+      id: event.id,
+      // ESPN sends UTC times; US evening games would otherwise show the next day.
+      date: new Date(event.gameDate).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "America/New_York" }),
+      homeAway: event.atVs === "@" ? "away" : "home",
+      opponent: event.opponent?.abbreviation ?? "—",
+      result: event.gameResult ?? "—",
+      score: event.score ?? "",
+      min: Number(at(stats, "minutes")), pts: Number(at(stats, "points")),
+      reb: Number(at(stats, "totalRebounds")), ast: Number(at(stats, "assists")),
+      stl: Number(at(stats, "steals")), blk: Number(at(stats, "blocks")), tov: Number(at(stats, "turnovers")),
+      fg: at(stats, FG), fg3: at(stats, FG3), ft: at(stats, FT),
+    }));
+
+  const [fgm, fga] = madeAttempted(at(tot, FG));
+  const [fg3m] = madeAttempted(at(tot, FG3));
+  const [ftm, fta] = madeAttempted(at(tot, FT));
+  const points = Number(at(tot, "points"));
+  const shotVolume = 2 * (fga + 0.44 * fta);
+
+  return {
+    averages: {
+      gp: games.length, mpg: Number(at(avg, "minutes")), ppg: Number(at(avg, "points")),
+      rpg: Number(at(avg, "totalRebounds")), apg: Number(at(avg, "assists")), spg: Number(at(avg, "steals")),
+      bpg: Number(at(avg, "blocks")), topg: Number(at(avg, "turnovers")),
+      fgPct: Number(at(avg, "fieldGoalPct")), fg3Pct: Number(at(avg, "threePointPct")), ftPct: Number(at(avg, "freeThrowPct")),
+      ts: shotVolume ? round1((100 * points) / shotVolume) : 0,
+    },
+    scoring: { two: 2 * (fgm - fg3m), three: 3 * fg3m, ft: ftm },
+    monthly,
+    recentGames,
+  };
+}
+
+/** Fetch one player's regular season from ESPN. */
+export async function getPlayerSeason(espnId: string): Promise<EspnPlayerSeason | null> {
+  const res = await espn.get(`${ESPN_WEB}/athletes/${espnId}/gamelog`, { params: { season: PLAYER_SEASON } });
+  return parsePlayerSeason(res.data);
+}

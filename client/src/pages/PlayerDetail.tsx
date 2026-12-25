@@ -9,10 +9,10 @@ import {
   BarChart, Bar
 } from "recharts";
 import { ArrowLeft, Star, TrendingUp, Activity } from "lucide-react";
-import { TOP_PLAYERS, PLAYER_GAME_LOG, SEASON_TRENDS, POSITION_COLORS, type Player } from "@/lib/nbaData";
+import { TOP_PLAYERS, POSITION_COLORS } from "@/lib/nbaData";
+import { usePlayerSeason } from "@/hooks/useNba";
+import ScoringMix from "@/components/ScoringMix";
 import { cn } from "@/lib/utils";
-
-const HEATMAP_IMG = "https://d2xsxph8kpxj0f.cloudfront.net/310519663496153499/PM4KysXAdyzTa5mHGNSYJf/nba-court-heatmap-9WA2iv7SCUzDecqtsA2w6J.webp";
 
 function StatBox({ label, value, sub, highlight }: { label: string; value: string | number; sub?: string; highlight?: boolean }) {
   return (
@@ -54,7 +54,8 @@ const CustomTooltip = ({ active, payload, label }: any) => {
 
 export default function PlayerDetail() {
   const params = useParams<{ id: string }>();
-  const player = TOP_PLAYERS.find(p => p.id === parseInt(params.id ?? "1")) ?? TOP_PLAYERS[0];
+  const basePlayer = TOP_PLAYERS.find(p => p.id === parseInt(params.id ?? "1")) ?? TOP_PLAYERS[0];
+  const { stats: player, monthly, scoring, recentGames, isLive, isLoading } = usePlayerSeason(basePlayer);
 
   const radarData = [
     { stat: "Scoring", value: Math.min(100, (player.ppg / 35) * 100) },
@@ -185,9 +186,12 @@ export default function PlayerDetail() {
         >
           <h3 className="text-white font-bold text-sm mb-4" style={{ fontFamily: "'Syne', sans-serif" }}>
             Season Scoring Trend
+            <span className="ml-2 text-xs font-normal text-white/40">
+              2024–25 regular season · {isLive ? "ESPN" : isLoading ? "Loading…" : "Saved ESPN data"}
+            </span>
           </h3>
           <ResponsiveContainer width="100%" height={220}>
-            <AreaChart data={SEASON_TRENDS} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
+            <AreaChart data={monthly} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
               <defs>
                 <linearGradient id="ppgDetail" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor={posColor} stopOpacity={0.4} />
@@ -196,7 +200,7 @@ export default function PlayerDetail() {
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
               <XAxis dataKey="month" tick={{ fill: "rgba(255,255,255,0.35)", fontSize: 11 }} axisLine={false} tickLine={false} />
-              <YAxis domain={[25, 38]} tick={{ fill: "rgba(255,255,255,0.35)", fontSize: 11 }} axisLine={false} tickLine={false} />
+              <YAxis domain={[(min: number) => Math.floor(min - 2), (max: number) => Math.ceil(max + 2)]} tick={{ fill: "rgba(255,255,255,0.35)", fontSize: 11 }} axisLine={false} tickLine={false} />
               <Tooltip content={<CustomTooltip />} />
               <Area type="monotone" dataKey="ppg" name="PPG" stroke={posColor} strokeWidth={2.5} fill="url(#ppgDetail)" dot={{ fill: posColor, r: 3 }} />
             </AreaChart>
@@ -273,39 +277,16 @@ export default function PlayerDetail() {
           </div>
         </div>
 
-        {/* Shot Chart */}
+        {/* Scoring Mix */}
         <div
-          className="rounded-xl overflow-hidden flex flex-col"
+          className="rounded-xl p-5"
           style={{ background: "#0E1628", border: "1px solid rgba(255,255,255,0.06)" }}
         >
-          <div className="p-4 pb-2">
-            <h3 className="text-white font-bold text-sm" style={{ fontFamily: "'Syne', sans-serif" }}>
-              Shot Distribution
-            </h3>
-            <p className="text-white/40 text-xs mt-0.5">2024–25 Regular Season</p>
-          </div>
-          <div className="flex-1 relative min-h-[200px]">
-            <img src={HEATMAP_IMG} alt="Shot Chart" className="w-full h-full object-cover" />
-            <div
-              className="absolute bottom-0 left-0 right-0 p-4"
-              style={{ background: "linear-gradient(to top, rgba(14,22,40,1) 0%, transparent 100%)" }}
-            >
-              <div className="grid grid-cols-3 gap-2 text-xs">
-                <div className="text-center">
-                  <div className="text-amber-400 font-bold text-lg" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>42%</div>
-                  <div className="text-white/40">Paint</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-blue-400 font-bold text-lg" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>31%</div>
-                  <div className="text-white/40">3-Point</div>
-                </div>
-                <div className="text-center">
-                  <div className="text-emerald-400 font-bold text-lg" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>27%</div>
-                  <div className="text-white/40">Mid-Range</div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <h3 className="text-white font-bold text-sm" style={{ fontFamily: "'Syne', sans-serif" }}>
+            Scoring Mix
+          </h3>
+          <p className="text-white/40 text-xs mt-0.5 mb-5">Share of points by shot type · 2024–25 regular season</p>
+          <ScoringMix scoring={scoring} isLoading={isLoading} />
         </div>
       </div>
 
@@ -319,13 +300,13 @@ export default function PlayerDetail() {
           <h3 className="text-white font-bold text-sm" style={{ fontFamily: "'Syne', sans-serif" }}>
             Recent Game Log
           </h3>
-          <span className="ml-auto text-xs text-white/30">Last 10 games</span>
+          <span className="ml-auto text-xs text-white/30">Last 10 games · 2024–25 regular season · ESPN</span>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr style={{ borderBottom: "1px solid rgba(255,255,255,0.05)" }}>
-                {["Date", "Opp", "Result", "MIN", "PTS", "REB", "AST", "STL", "BLK", "FG", "3P", "FT", "+/-"].map(h => (
+                {["Date", "Opp", "Result", "MIN", "PTS", "REB", "AST", "STL", "BLK", "TO", "FG", "3P", "FT"].map(h => (
                   <th
                     key={h}
                     className={cn(
@@ -339,14 +320,21 @@ export default function PlayerDetail() {
               </tr>
             </thead>
             <tbody>
-              {PLAYER_GAME_LOG.map((game, i) => (
+              {recentGames.length === 0 && (
+                <tr>
+                  <td colSpan={13} className="px-4 py-8 text-center text-white/40 text-sm">
+                    {isLoading ? "Loading from ESPN…" : "ESPN data is unavailable right now."}
+                  </td>
+                </tr>
+              )}
+              {recentGames.map((game) => (
                 <tr
-                  key={i}
+                  key={game.id}
                   className="hover:bg-white/[0.03] transition-colors"
                   style={{ borderBottom: "1px solid rgba(255,255,255,0.04)" }}
                 >
                   <td className="px-4 py-2.5 text-white/50 text-xs whitespace-nowrap">{game.date}</td>
-                  <td className="px-4 py-2.5 text-white/70 text-xs font-semibold">{game.opponent}</td>
+                  <td className="px-4 py-2.5 text-white/70 text-xs font-semibold whitespace-nowrap">{game.homeAway === "away" ? "@ " : "vs "}{game.opponent}</td>
                   <td className="px-3 py-2.5 text-center">
                     <span
                       className={cn(
@@ -369,17 +357,10 @@ export default function PlayerDetail() {
                   <td className="px-3 py-2.5 text-center text-white/60 text-sm" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>{game.ast}</td>
                   <td className="px-3 py-2.5 text-center text-white/60 text-sm" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>{game.stl}</td>
                   <td className="px-3 py-2.5 text-center text-white/60 text-sm" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>{game.blk}</td>
-                  <td className="px-3 py-2.5 text-center text-white/50 text-xs">{game.fgm}/{game.fga}</td>
-                  <td className="px-3 py-2.5 text-center text-white/50 text-xs">{game.fg3m}/{game.fg3a}</td>
-                  <td className="px-3 py-2.5 text-center text-white/50 text-xs">{game.ftm}/{game.fta}</td>
-                  <td className="px-3 py-2.5 text-center">
-                    <span
-                      className={cn("text-sm font-bold", game.plusMinus >= 0 ? "text-emerald-400" : "text-red-400")}
-                      style={{ fontFamily: "'Barlow Condensed', sans-serif" }}
-                    >
-                      {game.plusMinus > 0 ? "+" : ""}{game.plusMinus}
-                    </span>
-                  </td>
+                  <td className="px-3 py-2.5 text-center text-white/60 text-sm" style={{ fontFamily: "'Barlow Condensed', sans-serif" }}>{game.tov}</td>
+                  <td className="px-3 py-2.5 text-center text-white/50 text-xs">{game.fg}</td>
+                  <td className="px-3 py-2.5 text-center text-white/50 text-xs">{game.fg3}</td>
+                  <td className="px-3 py-2.5 text-center text-white/50 text-xs">{game.ft}</td>
                 </tr>
               ))}
             </tbody>
